@@ -1,0 +1,25 @@
+CSA04 Assignment 1 - Task 3 - Vino Aldrin E - 192511481
+22-12-2026 23:08:07 IST   root@vm
+Ubuntu 24.04.5 LTS, Linux 6.18.44-fc-v4990, 2 CPUs, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+$ gcc -std=c11 -Wall -Wextra -O2 -o service_cost service_cost.c && ./service_cost
+one request = 64 bytes from the sensor driver, 200000 requests, one CPU
+structure                     avg ns    p99 ns  worst us  syscalls   switches       of 5 ms
+simple, function call              1        32      28.8         0        0.0       0.0000%
+monolithic, system call          142       168      41.0         1        0.0       0.0028%
+microkernel, 1 server           2098      3373     154.6         5        2.0       0.0420%
+microkernel, 2 servers          4893      9624     572.7         9        4.6       0.0979%
+microkernel, 3 servers          7638     20098    1550.9        13        6.6       0.1528%
+
+$ gcc -std=c11 -Wall -Wextra -O2 -o driver_fault driver_fault.c && ./driver_fault
+2000 brake checks, one per ms, and a sensor driver with a bug
+
+monolithic:  driver fault at check 1000 -> signal 11, the whole system stops
+             999 of 2000 checks made, the brake is dead until a reboot
+
+microkernel: 10 driver faults -> signal 11, only the driver process stops each time
+             restarted in 0.70 ms on average, 0.92 ms at worst
+             2000 of 2000 checks made, 0 later than 5 ms
+
+$ bash kernel_size.sh
+FreeRTOS kernel for the brake (scheduler only): 5063 bytes of code
+Linux kernel of this machine:                   19707 KB of code, 3985 times more

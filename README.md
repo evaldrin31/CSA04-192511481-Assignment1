@@ -69,3 +69,15 @@ cd Task02 && bash run_all.sh     # failover.c, smp_amp.c (gcc) and cluster_model
 - `smp_amp.c`: 600 camera frames on 2 CPUs take 80.2 ms with SMP (speed-up 1.98) and 114.1 ms with AMP (speed-up 1.39). When one CPU fails, SMP still analyses 600 of 600 cameras, AMP only 376.
 - `cluster_model.py`: availability, cost, throughput and memory of one mainframe-class machine and of a cluster.
 - **Result:** hard real-time for the train-control unit, cluster for the control room, SMP for CCTV, handheld for staff, embedded for displays and kiosks, distributed for the inter-line link.
+
+## Task03 – Evaluate operating-system structures
+
+```bash
+cd Task03 && bash run_all.sh     # service_cost.c, driver_fault.c (gcc) and kernel_size.sh (needs gcc-arm-none-eabi, libnewlib-arm-none-eabi)
+python3 plot.py                  # structure_plot.png
+```
+
+- `service_cost.c`: one driver request takes 142 ns as a system call (monolithic) and 2,098 ns as messages to one driver process (microkernel), 0.04 % of the 5 ms brake deadline.
+- `driver_fault.c`: a driver fault stops the monolithic version after 999 of 2,000 brake checks. The microkernel version makes all 2,000 despite 10 faults and restarts the driver in 0.70 ms on average.
+- `kernel_size.sh`: a brake-only FreeRTOS kernel has 5,063 bytes of code, the Linux kernel of the test machine 19,707 KB.
+- **Result:** microkernel for the train-control unit, modular Linux kernel for the control-room server.
