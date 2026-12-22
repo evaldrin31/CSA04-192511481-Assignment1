@@ -1,1 +1,10 @@
 Task01/brake_latency
+Task02/failover
+Task02/smp_amp
+Task03/service_cost
+Task03/driver_fault
+Task04/kiosk_isolation
+Task04/kiosk_image/kiosk_ui
+Task04/kiosk_image/font.h
+*.img
+__pycache__/

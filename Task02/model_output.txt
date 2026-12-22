@@ -1,0 +1,14 @@
+design                                      down per year  availability
+one ordinary server, 99.9 %                     525.6 min    99.90000 %
+one mainframe-class machine, 99.99 %             52.6 min    99.99000 %
+one mainframe-class machine, 99.999 %             5.3 min    99.99900 %
+cluster of 2 ordinary servers                     1.2 min    99.99977 %
+cluster of 3 ordinary servers                     0.7 min    99.99987 %
+
+cost: 1 mainframe-class machine $135,000; 3 servers $69,633; 2 mainframes to remove the single point of failure $270,000
+
+speed-up with p processors, serial part 0.0111: 2: 2.0, 8: 7.4, 16: 13.7, 64: 37.7 , limit 90
+cluster, 90% reads: 2 nodes: 1.82, 3 nodes: 2.50, 6 nodes: 4.00 , limit 10
+cluster, 99% reads: 2 nodes: 1.98, 3 nodes: 2.94, 6 nodes: 5.71 , limit 100
+
+memory for a 64 GB database: one machine 64 GB, 2 nodes 128 GB, 3 nodes 192 GB, 6 nodes 384 GB

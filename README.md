@@ -58,3 +58,14 @@ Real-time priority met every deadline in these runs, but it was late 6 times in 
 | `plot.py`, `latency_plot.png` | graph of the measurements |
 | `complexity_model.py`, `complexity_output.txt`, `complexity_plot.png` | growth model |
 | `Task01_Report.pdf` | report for Task 1 |
+
+## Task02 – Judge the type of operating system for each environment
+
+```bash
+cd Task02 && bash run_all.sh     # failover.c, smp_amp.c (gcc) and cluster_model.py, saved to output.txt
+```
+
+- `failover.c`: a standby node takes over 63 ms (heartbeat 20 ms) to 1442 ms (heartbeat 500 ms) after the primary is killed, and no update is lost. A single machine stays down.
+- `smp_amp.c`: 600 camera frames on 2 CPUs take 80.2 ms with SMP (speed-up 1.98) and 114.1 ms with AMP (speed-up 1.39). When one CPU fails, SMP still analyses 600 of 600 cameras, AMP only 376.
+- `cluster_model.py`: availability, cost, throughput and memory of one mainframe-class machine and of a cluster.
+- **Result:** hard real-time for the train-control unit, cluster for the control room, SMP for CCTV, handheld for staff, embedded for displays and kiosks, distributed for the inter-line link.

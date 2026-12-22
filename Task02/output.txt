@@ -1,0 +1,21 @@
+CSA04 Assignment 1 - Task 2 - Vino Aldrin E - 192511481
+22-12-2026 23:07:26 IST   root@vm
+Ubuntu 24.04.5 LTS, Linux 6.18.44-fc-v4990, 2 CPUs, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+$ gcc -std=c11 -Wall -Wextra -O2 -o failover failover.c && ./failover 5
+node A is killed while the client is working, 5 tests per row
+design                       average ms     worst ms   updates lost    update us
+cluster, heartbeat  20 ms          62.6         65.7              0          216
+cluster, heartbeat  50 ms         141.8        149.6              0          233
+cluster, heartbeat 100 ms         243.7        248.5              0          246
+cluster, heartbeat 200 ms         446.7        454.0              0          231
+cluster, heartbeat 500 ms        1441.8       1454.5              0          238
+single machine             still down when the test ended, 3.5 s later           228
+
+$ gcc -std=c11 -Wall -Wextra -O2 -pthread -o smp_amp smp_amp.c && ./smp_amp
+design                 processors  600 frames ms  speed-up   efficiency
+one processor                   1          158.6      1.00         100%
+SMP, shared queue               2           80.2      1.98          99%
+AMP, fixed groups               2          114.1      1.39          70%
+serial part of the SMP version (Karp-Flatt): 0.0111
+processor 1 fails, SMP: 600 of 600 cameras analysed
+processor 1 fails, AMP: 376 of 600 cameras analysed
