@@ -1,0 +1,2 @@
+full desktop OS:  559 of 1574 packages have had a security update (217 different source projects)
+reduced kiosk OS: Linux kernel: yes, BusyBox: yes, musl C library: no (3 components + our own ticket program)

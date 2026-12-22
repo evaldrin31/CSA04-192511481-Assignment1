@@ -1,0 +1,10 @@
+[Unit]
+Description=Print the boot measurements on the serial line
+DefaultDependencies=no
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/boot-report.sh
+StandardOutput=tty
+TTYPath=/dev/ttyS0
+[Install]
+WantedBy=multi-user.target

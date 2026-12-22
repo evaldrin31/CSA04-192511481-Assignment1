@@ -1,0 +1,11 @@
+#!/bin/sh
+# first process of the reduced kiosk OS: mount what is needed and start the ticket screen
+mount -t proc proc /proc; mount -t sysfs sysfs /sys; mount -t devtmpfs dev /dev 2>/dev/null
+exec >/dev/ttyS0 2>&1
+kiosk_ui &
+sleep 3
+echo "processes: $(ps -o pid,args | grep -v '\[' | grep -vc 'PID') user programs"
+free -m | head -2
+echo "programs in the image: $(ls /bin | wc -l), of which commands of one BusyBox file: $(find /bin -type l | wc -l)"
+echo REPORT DONE
+exec sleep 100000

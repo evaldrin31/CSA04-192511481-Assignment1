@@ -81,3 +81,18 @@ python3 plot.py                  # structure_plot.png
 - `driver_fault.c`: a driver fault stops the monolithic version after 999 of 2,000 brake checks. The microkernel version makes all 2,000 despite 10 faults and restarts the driver in 0.70 ms on average.
 - `kernel_size.sh`: a brake-only FreeRTOS kernel has 5,063 bytes of code, the Linux kernel of the test machine 19,707 KB.
 - **Result:** microkernel for the train-control unit, modular Linux kernel for the control-room server.
+
+## Task04 – Evaluate the services an operating system must provide
+
+```bash
+cd Task04 && sudo bash run_all.sh                # kiosk_isolation.c and rtos/removable_services.sh, saved to output.txt
+bash kiosk_image/build.sh kiosk.img              # reduced kiosk OS (musl-tools, busybox-static, cpio)
+sudo bash full_desktop/build.sh /tmp/full full.img   # full Ubuntu Desktop (mmdebstrap, about 8 GB)
+bash boot_test.sh                                # boots both in QEMU (copy vmlinuz and initrd.img from /tmp/full/boot as vmlinuz and full.initrd)
+python3 count_updates.py /tmp/full && python3 plot.py
+```
+
+- `kiosk_isolation.c`: with a separate user for each program the OS blocks 5 of 5 attempts to read the card number, with one shared user only 1 of 5. The card number is a published test number.
+- `rtos/`: removing unneeded services cuts the train-control kernel from 17,444 to 5,063 bytes of code.
+- Full desktop OS and reduced kiosk OS: start-up 115.7 s and 5.1 s (emulated PC), storage 3,199 MB and 16.3 MB, memory 400 MB and 47 MB, security updates needed by 559 of 1,574 packages and 2 of 3 components.
+- **Result:** every environment keeps only the services it needs; the full desktop OS is rejected for the kiosks.

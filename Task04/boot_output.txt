@@ -1,0 +1,11 @@
+booting the reduced kiosk OS ...
+  ready after 5.1 s
+booting the full desktop OS ...
+  ready after 115.7 s
+
+                                              reduced kiosk   full desktop
+power-on until the screen is ready (s)                  5.1          115.7
+storage for kernel and system (MB)                     16.3           3199
+memory in use after start (MB)                           47            400
+user programs running                                     4             46
+background services running                               0             27

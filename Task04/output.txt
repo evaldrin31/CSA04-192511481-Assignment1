@@ -1,0 +1,37 @@
+CSA04 Assignment 1 - Task 4 - Vino Aldrin E - 192511481
+22-12-2026 23:08:19 IST   root@vm
+Ubuntu 24.04.5 LTS, Linux 6.18.44-fc-v4990, 2 CPUs, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+$ gcc -std=c11 -Wall -Wextra -O2 -o kiosk_isolation kiosk_isolation.c && sudo ./kiosk_isolation
+--- reduced kiosk OS: every program has its own user ---
+payment program: user 2001, card number at address 0x600000000000
+advert program:  user 2002, tries to read it
+  1. read the same memory address           blocked: Segmentation fault
+  2. open /proc/<pid>/mem                   blocked: Permission denied
+  3. process_vm_readv()                     blocked: Operation not permitted
+  4. attach with ptrace()                   blocked: Operation not permitted
+  5. open the card file (mode 600)          blocked: Permission denied
+5 of 5 attempts blocked by the operating system
+--- desktop style: both programs run as the same user ---
+payment program: user 2001, card number at address 0x600000000000
+advert program:  user 2001, tries to read it
+  1. read the same memory address           blocked: Segmentation fault
+  2. open /proc/<pid>/mem                   CARD DATA READ
+  3. process_vm_readv()                     CARD DATA READ
+  4. attach with ptrace()                   CARD DATA READ
+  5. open the card file (mode 600)          CARD DATA READ
+1 of 5 attempts blocked by the operating system
+
+$ bash rtos/removable_services.sh        # train-control kernel, bytes
+kernel service                                     all on   brake only
+tasks and scheduler (tasks.c)                        8363         4149
+ready lists (list.c)                                  126          126
+processor port (port.c)                              1048          788
+queues, semaphores, mutexes (queue.c)                3254            0
+software timers (timers.c)                           1379            0
+event groups (event_groups.c)                         770            0
+stream and message buffers (stream_buffer.c)         1828            0
+dynamic memory (heap_4.c)                             676            0
+total code (bytes)                                  17444         5063
+kernel data and heap (bytes)                        10628          824
+context-switch code (vTaskSwitchContext)              228          144
+clock-tick code (xTaskIncrementTick)                  312          284
