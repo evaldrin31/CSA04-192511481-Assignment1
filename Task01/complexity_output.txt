@@ -1,0 +1,3 @@
+1 line        N=  178  updates/yr GP=  2136 tailored=  928  RAM GP=  712 GB tailored=  240.0 GB  TCU re-certifications GP=480 tailored=40
+3 lines       N=  637  updates/yr GP=  7644 tailored= 3334  RAM GP= 2548 GB tailored=  858.0 GB  TCU re-certifications GP=1560 tailored=130
+5-line city*  N= 1066  updates/yr GP= 12792 tailored= 5572  RAM GP= 4264 GB tailored= 1434.1 GB  TCU re-certifications GP=2640 tailored=220
