@@ -96,3 +96,5 @@ python3 count_updates.py /tmp/full && python3 plot.py
 - `rtos/`: removing unneeded services cuts the train-control kernel from 17,444 to 5,063 bytes of code.
 - Full desktop OS and reduced kiosk OS: start-up 115.7 s and 5.1 s (emulated PC), storage 3,199 MB and 16.3 MB, memory 400 MB and 47 MB, security updates needed by 559 of 1,574 packages and 2 of 3 components.
 - **Result:** every environment keeps only the services it needs; the full desktop OS is rejected for the kiosks.
+
+The report for Tasks 2, 3 and 4 is [`Tasks_2_3_4_Report.pdf`](Tasks_2_3_4_Report.pdf).
