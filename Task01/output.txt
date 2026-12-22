@@ -1,51 +1,52 @@
+CSA04 Assignment 1 - Task 1 - Vino Aldrin E - 192511481
+22-12-2026 22:32:08 IST   root@vm
+Ubuntu 24.04.5 LTS, Linux 6.18.44-fc-v4990, 2 CPUs: Intel(R) Xeon(R) Processor @ 2.10GHz
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
 $ gcc -std=c11 -Wall -Wextra -O2 -o brake_latency brake_latency.c
---- run 0 (first trial run, also with 2 background tasks) ---
-$ for h in 0 2 4 8; do ./brake_latency normal $h; done
-SCHED_OTHER hogs=0  samples=20000  avg=   127.7 us  p99=   266.4 us  max=   1676.0 us  missed 5 ms deadline=0
-SCHED_OTHER hogs=2  samples=20000  avg=    99.8 us  p99=   872.8 us  max=   7879.7 us  missed 5 ms deadline=9
-SCHED_OTHER hogs=4  samples=20000  avg=   172.6 us  p99=  2924.3 us  max=   4894.0 us  missed 5 ms deadline=0
-SCHED_OTHER hogs=8  samples=20000  avg=  2390.1 us  p99=  3935.6 us  max=   4945.3 us  missed 5 ms deadline=0
-$ for h in 0 2 4 8; do ./brake_latency rt $h; done
-SCHED_FIFO hogs=0  samples=20000  avg=    88.7 us  p99=   206.9 us  max=   4950.3 us  missed 5 ms deadline=0
-SCHED_FIFO hogs=2  samples=20000  avg=    20.5 us  p99=    46.5 us  max=   2443.3 us  missed 5 ms deadline=0
-SCHED_FIFO hogs=4  samples=20000  avg=    22.5 us  p99=    70.9 us  max=   1594.9 us  missed 5 ms deadline=0
-SCHED_FIFO hogs=8  samples=20000  avg=    26.4 us  p99=    58.2 us  max=   7746.1 us  missed 5 ms deadline=4
 --- run 1 ---
-$ ./brake_latency normal 0
-SCHED_OTHER hogs=0  samples=20000  avg=   139.9 us  p99=   264.1 us  max=   2516.7 us  missed 5 ms deadline=0
-$ ./brake_latency rt 0
-SCHED_FIFO hogs=0  samples=20000  avg=    89.3 us  p99=   210.5 us  max=   4451.8 us  missed 5 ms deadline=0
-$ ./brake_latency normal 4
-SCHED_OTHER hogs=4  samples=20000  avg=   191.0 us  p99=  3921.9 us  max=   5002.0 us  missed 5 ms deadline=1
-$ ./brake_latency rt 4
-SCHED_FIFO hogs=4  samples=20000  avg=    19.7 us  p99=    43.4 us  max=   2101.3 us  missed 5 ms deadline=0
-$ ./brake_latency normal 8
-SCHED_OTHER hogs=8  samples=20000  avg=  2360.5 us  p99=  3980.6 us  max=   5821.6 us  missed 5 ms deadline=2
-$ ./brake_latency rt 8
-SCHED_FIFO hogs=8  samples=20000  avg=    19.1 us  p99=    39.8 us  max=   2194.6 us  missed 5 ms deadline=0
+$ ./brake_latency normal 0 normal_0.txt
+SCHED_OTHER tasks=0  checks=20000  avg=   114.8 us  p99=    258.4 us  worst=   4586.8 us  later than 5 ms: 0
+$ ./brake_latency rt 0 rt_0.txt
+SCHED_FIFO  tasks=0  checks=20000  avg=    69.8 us  p99=    190.8 us  worst=   1139.3 us  later than 5 ms: 0
+$ ./brake_latency normal 4 normal_4.txt
+SCHED_OTHER tasks=4  checks=20000  avg=   161.9 us  p99=   2955.6 us  worst=   6964.2 us  later than 5 ms: 5
+$ ./brake_latency rt 4 rt_4.txt
+SCHED_FIFO  tasks=4  checks=20000  avg=    17.3 us  p99=     25.3 us  worst=   1771.4 us  later than 5 ms: 0
+$ ./brake_latency normal 8 normal_8.txt
+SCHED_OTHER tasks=8  checks=20000  avg=  2331.6 us  p99=   3963.8 us  worst=   5106.6 us  later than 5 ms: 1
+$ ./brake_latency rt 8 rt_8.txt
+SCHED_FIFO  tasks=8  checks=20000  avg=    18.5 us  p99=     44.4 us  worst=   1356.2 us  later than 5 ms: 0
 --- run 2 ---
-$ ./brake_latency normal 0
-SCHED_OTHER hogs=0  samples=20000  avg=   130.9 us  p99=   238.8 us  max=   2375.6 us  missed 5 ms deadline=0
-$ ./brake_latency rt 0
-SCHED_FIFO hogs=0  samples=20000  avg=    94.1 us  p99=   214.9 us  max=   5141.7 us  missed 5 ms deadline=1
-$ ./brake_latency normal 4
-SCHED_OTHER hogs=4  samples=20000  avg=   202.5 us  p99=  3935.2 us  max=   9947.4 us  missed 5 ms deadline=12
-$ ./brake_latency rt 4
-SCHED_FIFO hogs=4  samples=20000  avg=    22.0 us  p99=    44.4 us  max=   3270.0 us  missed 5 ms deadline=0
-$ ./brake_latency normal 8
-SCHED_OTHER hogs=8  samples=20000  avg=  2420.4 us  p99=  3960.6 us  max=   6279.1 us  missed 5 ms deadline=3
-$ ./brake_latency rt 8
-SCHED_FIFO hogs=8  samples=20000  avg=    24.8 us  p99=    56.6 us  max=   3754.7 us  missed 5 ms deadline=0
+$ ./brake_latency normal 0 normal_0.txt
+SCHED_OTHER tasks=0  checks=20000  avg=   124.8 us  p99=    233.1 us  worst=   2904.5 us  later than 5 ms: 0
+$ ./brake_latency rt 0 rt_0.txt
+SCHED_FIFO  tasks=0  checks=20000  avg=    72.4 us  p99=    191.8 us  worst=   1716.1 us  later than 5 ms: 0
+$ ./brake_latency normal 4 normal_4.txt
+SCHED_OTHER tasks=4  checks=20000  avg=   199.4 us  p99=   3854.0 us  worst=   3918.7 us  later than 5 ms: 0
+$ ./brake_latency rt 4 rt_4.txt
+SCHED_FIFO  tasks=4  checks=20000  avg=    23.5 us  p99=     64.7 us  worst=   4670.9 us  later than 5 ms: 0
+$ ./brake_latency normal 8 normal_8.txt
+SCHED_OTHER tasks=8  checks=20000  avg=  2356.5 us  p99=   3927.1 us  worst=   5834.1 us  later than 5 ms: 3
+$ ./brake_latency rt 8 rt_8.txt
+SCHED_FIFO  tasks=8  checks=20000  avg=    17.5 us  p99=     26.5 us  worst=    804.1 us  later than 5 ms: 0
 --- run 3 ---
-$ ./brake_latency normal 0
-SCHED_OTHER hogs=0  samples=20000  avg=   136.1 us  p99=   268.7 us  max=   2624.9 us  missed 5 ms deadline=0
-$ ./brake_latency rt 0
-SCHED_FIFO hogs=0  samples=20000  avg=    84.6 us  p99=   206.0 us  max=   4939.6 us  missed 5 ms deadline=0
-$ ./brake_latency normal 4
-SCHED_OTHER hogs=4  samples=20000  avg=   231.7 us  p99=  3951.4 us  max=  10966.7 us  missed 5 ms deadline=11
-$ ./brake_latency rt 4
-SCHED_FIFO hogs=4  samples=20000  avg=    24.1 us  p99=    53.5 us  max=   4053.8 us  missed 5 ms deadline=0
-$ ./brake_latency normal 8
-SCHED_OTHER hogs=8  samples=20000  avg=  2417.0 us  p99=  3946.4 us  max=   5286.5 us  missed 5 ms deadline=3
-$ ./brake_latency rt 8
-SCHED_FIFO hogs=8  samples=20000  avg=    27.2 us  p99=    69.4 us  max=   2360.0 us  missed 5 ms deadline=0
+$ ./brake_latency normal 0 normal_0.txt
+SCHED_OTHER tasks=0  checks=20000  avg=   130.7 us  p99=    267.7 us  worst=   5864.5 us  later than 5 ms: 1
+$ ./brake_latency rt 0 rt_0.txt
+SCHED_FIFO  tasks=0  checks=20000  avg=    83.0 us  p99=    197.4 us  worst=   2104.0 us  later than 5 ms: 0
+$ ./brake_latency normal 4 normal_4.txt
+SCHED_OTHER tasks=4  checks=20000  avg=   202.9 us  p99=   3395.4 us  worst=  11414.4 us  later than 5 ms: 60
+$ ./brake_latency rt 4 rt_4.txt
+SCHED_FIFO  tasks=4  checks=20000  avg=    19.1 us  p99=     43.1 us  worst=   2530.1 us  later than 5 ms: 0
+$ ./brake_latency normal 8 normal_8.txt
+SCHED_OTHER tasks=8  checks=20000  avg=  2268.8 us  p99=   3964.6 us  worst=   9320.8 us  later than 5 ms: 10
+$ ./brake_latency rt 8 rt_8.txt
+SCHED_FIFO  tasks=8  checks=20000  avg=    22.1 us  p99=     49.1 us  worst=   3354.5 us  later than 5 ms: 0
+--- all 3 runs together ---
+scheduler     tasks   checks  average ms    worst ms  later than 5 ms
+SCHED_OTHER       0    60000       0.123        5.86                1
+SCHED_FIFO        0    60000       0.075        2.10                0
+SCHED_OTHER       4    60000       0.188       11.41               65
+SCHED_FIFO        4    60000       0.020        4.67                0
+SCHED_OTHER       8    60000       2.319        9.32               14
+SCHED_FIFO        8    60000       0.019        3.35                0

@@ -7,46 +7,54 @@
 | Name | Vino Aldrin E |
 | Register number | 192511481 |
 | Course | CSA0402 – Operating Systems, Slot D, Vasavi J |
-| Compiler | gcc 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1) |
-| Linux | Ubuntu 24.04.5 LTS, kernel 6.18, virtual machine with 2 CPU cores |
+| Compiler | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |
+| Linux | Ubuntu 24.04.5 LTS, Linux 6.18.44, virtual machine with 2 CPUs |
+| First version, on my laptop | Ubuntu 26.04 LTS on WSL 2 (Windows 11, Intel Core 5 210H), Linux 6.18.33.2, gcc 15.2.0 |
 | Compile command | `gcc -std=c11 -Wall -Wextra -O2 -o brake_latency brake_latency.c` |
 
 ## Task01 – Evaluate the requirements of each computing environment
 
-The full answer is in `Task01/Task01_Report.pdf`.
+The full answer is in [`Task01/Task01_Report.pdf`](Task01/Task01_Report.pdf).
 
-Alternative concept: one general-purpose OS on every device. `brake_latency.c` measures how late a
-brake task (woken every 1 ms) runs when background tasks share its CPU, under the normal
-time-sharing scheduler (`SCHED_OTHER`) and under real-time priority (`SCHED_FIFO`).
+Alternative concept: one general-purpose OS on every device. `brake_latency.c` has a hazard check due
+every 1 ms and measures how late each check is handled when background tasks share its CPU, under the
+normal time-sharing scheduler (`SCHED_OTHER`) and under real-time priority (`SCHED_FIFO`).
 
 ```bash
 cd Task01
 gcc -std=c11 -Wall -Wextra -O2 -o brake_latency brake_latency.c
 ./brake_latency normal 8        # general-purpose scheduler, 8 background tasks
 sudo ./brake_latency rt 8       # SCHED_FIFO priority 90 (needs root)
-sudo bash run_all.sh            # or everything at once: 3 runs, saved to output.txt
+sudo bash run_all.sh 3          # or everything at once: 3 runs, saved to output.txt
 python3 plot.py                 # latency_plot.png from output.txt (needs numpy, matplotlib)
 python3 complexity_model.py     # device / update / memory model -> complexity_plot.png
 ```
 
-**Result** (all four runs in `output.txt`, 260,000 checks per scheduler):
+On Windows with WSL, double-clicking `RUN TASK 1.bat` runs `run_all.sh` as root in Ubuntu.
+
+**Result** (all three runs, 22-12-2026, 180,000 checks per scheduler, `output.txt`):
 
 | | SCHED_OTHER | SCHED_FIFO |
 |---|---|---|
-| Checks later than 5 ms | 41 | 5 |
-| Worst delay | 11.0 ms | 7.7 ms |
-| Average delay with 8 background tasks | 2.4 ms | about 0.02 ms |
+| Checks later than 5 ms | 80 | 0 |
+| Worst delay | 11.4 ms | 4.7 ms |
+| Average delay with 8 background tasks | 2.32 ms | 0.019 ms |
 
-Real-time priority helps a lot but still missed the deadline 5 times on this general-purpose
-kernel, so the train-control unit needs a hard real-time OS. One desktop OS on all 178 devices of
-line 1 would need 2,136 OS updates per year (vs 928) and 480 train-unit re-certifications (vs 40).
+![Program output](Task01/screenshot_2_finished.png)
+
+Real-time priority met every deadline in these runs, but it was late 6 times in the first trial on my laptop
+(worst 8.5 ms, no background load), so the train-control unit needs a hard real-time OS. One desktop OS on all
+178 devices of line 1 would need 2,136 OS updates per year (vs 928) and 480 train-unit re-certifications (vs 40).
 
 | File | What it is |
 |---|---|
 | `brake_latency.c` | latency experiment |
-| `run_all.sh` | compiles, runs every configuration, writes `output.txt` |
-| `output.txt` | output of all four runs |
+| `run_all.sh`, `RUN TASK 1.bat` | compile, run every configuration and write `output.txt` |
+| `output.txt` | output of all three runs |
+| `screenshot_1` to `screenshot_3` | the final runs on the Linux virtual machine |
+| `screenshot_4_laptop_first_version.jpg` | the first version running on my laptop |
 | `normal_*.txt`, `rt_*.txt` | raw sorted delays of run 3, in nanoseconds |
+| `output_first_version.txt` | first trial, on my laptop. The loop then slept again even when a check was already overdue, so with 8 tasks the `SCHED_OTHER` delays added up to seconds. That was an error of the program; it is corrected in `brake_latency.c` |
 | `plot.py`, `latency_plot.png` | graph of the measurements |
 | `complexity_model.py`, `complexity_output.txt`, `complexity_plot.png` | growth model |
 | `Task01_Report.pdf` | report for Task 1 |

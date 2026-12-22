@@ -1,8 +1,8 @@
 /* Task 1 - emergency-brake response measurement
-   A "brake task" wakes every 1 ms (as if polling the hazard signal) and measures how late it
-   actually wakes up. Lateness = extra delay before the brake command could be issued.
+   A hazard check is due every 1 ms. The "brake task" sleeps until the next check is due and records
+   how late each check is really handled: this is the extra delay before the brake could be applied.
    Run once as a normal task (SCHED_OTHER, like a general-purpose OS) and once as a
-   real-time task (SCHED_FIFO), each time with background load running.
+   real-time task (SCHED_FIFO), each time with background load on the same CPU.
    Vino Aldrin E, 192511481 */
 #define _GNU_SOURCE
 #include <stdio.h>
@@ -58,8 +58,11 @@ int main(int argc, char *argv[]) {
   for (int i = 0; i < SAMPLES; i++) {
     next.tv_nsec += PERIOD_NS;
     if (next.tv_nsec >= 1000000000L) { next.tv_nsec -= 1000000000L; next.tv_sec++; }
-    clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
     clock_gettime(CLOCK_MONOTONIC, &now);
+    if (diff_ns(next, now) < 0) {                   /* not due yet, so sleep until it is */
+      clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
+      clock_gettime(CLOCK_MONOTONIC, &now);
+    }                                               /* already due: handle it at once, no second sleep */
     late[i] = diff_ns(next, now);
   }
   for (int i = 0; i < hogs; i++) { kill(kids[i], SIGKILL); waitpid(kids[i], NULL, 0); }
@@ -67,7 +70,7 @@ int main(int argc, char *argv[]) {
   qsort(late, SAMPLES, sizeof(long), cmp);
   double sum = 0; int miss = 0;
   for (int i = 0; i < SAMPLES; i++) { sum += late[i]; if (late[i] > 5000000L) miss++; }
-  printf("%-10s hogs=%-2d samples=%d  avg=%8.1f us  p99=%8.1f us  max=%9.1f us  missed 5 ms deadline=%d\n",
+  printf("%-11s tasks=%-2d checks=%d  avg=%8.1f us  p99=%9.1f us  worst=%9.1f us  later than 5 ms: %d\n",
          rt ? "SCHED_FIFO" : "SCHED_OTHER", hogs, SAMPLES, sum / SAMPLES / 1000.0,
          late[SAMPLES * 99 / 100] / 1000.0, late[SAMPLES - 1] / 1000.0, miss);
   if (argc > 3) {                                   /* optional: save sorted samples for plotting */
