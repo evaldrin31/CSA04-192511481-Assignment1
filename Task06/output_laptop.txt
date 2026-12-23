@@ -1,0 +1,89 @@
+Ubuntu 22.04.5 LTS, Linux 6.8.0-149-generic, gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, 23-12-2026 22:10
+
+== 1. completed program: gcc -std=c11 -Wall -Wextra -O2 -o run_jobs run_jobs.c
+job A: exited with status 0
+job B: exited with status 7
+job C: killed by signal 9
+
+== 2. the same program under strace: fork, exec, exit and wait
+186   clone(...) = 187
+186   wait4(187,  <unfinished ...>
+187   execve("/usr/bin/true", ["true"], ...) = 0
+187   exit_group(0)                     = ?
+187   +++ exited with 0 +++
+186   <... wait4 resumed>[{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 187
+186   clone(...) = 188
+186   wait4(188,  <unfinished ...>
+188   execve("/usr/bin/sh", ["sh", "-c", "exit 7"], ...) = 0
+188   exit_group(7)                     = ?
+188   +++ exited with 7 +++
+186   <... wait4 resumed>[{WIFEXITED(s) && WEXITSTATUS(s) == 7}], 0, NULL) = 188
+186   clone(...) = 189
+186   wait4(189,  <unfinished ...>
+189   tgkill(189, 189, SIGKILL)         = ?
+189   +++ killed by SIGKILL +++
+186   <... wait4 resumed>[{WIFSIGNALED(s) && WTERMSIG(s) == SIGKILL}], 0, NULL) = 189
+186   exit_group(0)                     = ?
+186   +++ exited with 0 +++
+
+== 3. zombies: ps from a second process while the parent sleeps
+parent 193 sleeps and does not call waitpid()
+    PID    PPID STAT CMD
+    193     135 S    ./zombies 3
+    195     193 Z    [true] <defunct>
+    196     193 Z    [sh] <defunct>
+    197     193 Z    [zombies] <defunct>
+right after the end of the parent, the zombies belong to process 1:
+    PID    PPID STAT CMD
+0 of 3 zombies left after at most 10 s, process 1 has collected their exit status
+
+== 4. orphan
+parent 209 creates a child and ends at once
+child  210: my parent is 209
+child  210: my parent is 1 now
+
+== 5. fflush(stdout) before fork(), output goes into a file
+child ends with exit(): without fflush 2 lines, with fflush 1 line
+run_jobs.c without fflush: 3 lines for 3 jobs (its children end with exec, _exit or a signal, which never empty the buffer)
+
+== 6. how a shell gets the exit status
+true -> 0
+exit 7 -> 7
+Killed
+killed by signal 9 -> 137 (128 + 9)
+not found -> 127
+
+== 7. time to start 1,000 commands
+shell uses 0 MB
+  fork() + exec()             944.8 ms for 1000     0.945 ms each      2 page faults of the shell each
+  posix_spawn()               774.5 ms for 1000     0.775 ms each      0 page faults of the shell each
+  fork() without exec         236.3 ms for 1000     0.236 ms each      1 page faults of the shell each
+  thread, no new program       79.3 ms for 1000     0.079 ms each      0 page faults of the shell each
+shell uses 512 MB in 4 KB pages
+  fork() + exec()           13793.4 ms for 1000    13.793 ms each      2 page faults of the shell each
+  posix_spawn()               763.9 ms for 1000     0.764 ms each      0 page faults of the shell each
+  fork() without exec       12647.9 ms for 1000    12.648 ms each      2 page faults of the shell each
+  thread, no new program      112.0 ms for 1000     0.112 ms each      0 page faults of the shell each
+shell uses 512 MB in huge pages (2 MB)
+  fork() + exec()            1223.7 ms for 1000     1.224 ms each      2 page faults of the shell each
+  posix_spawn()               774.6 ms for 1000     0.775 ms each      0 page faults of the shell each
+  fork() without exec         632.6 ms for 1000     0.633 ms each      2 page faults of the shell each
+  thread, no new program       99.0 ms for 1000     0.099 ms each      0 page faults of the shell each
+
+== 8. copy-on-write
+parent holds 256 MB
+child after fork()                             shared with the parent  256.1 MB   own copy    0.0 MB
+child after reading everything                 shared with the parent  256.1 MB   own copy    0.0 MB
+child after writing to 10% of the pages        shared with the parent  230.5 MB   own copy   25.6 MB
+child after exec(): 0.4 MB in use, the memory of the parent is gone
+
+== 9. isolation
+three commands as processes
+  command 1 finished
+  command 3 finished
+  command 2 killed by signal 11 (Segmentation fault)
+the shell is still running
+three commands as threads of the shell
+  command 1 finished
+run_all.sh: line 27: 12486 Segmentation fault      ./isolation thread
+exit status of the program with threads: 139 (128 + 11 = SIGSEGV)

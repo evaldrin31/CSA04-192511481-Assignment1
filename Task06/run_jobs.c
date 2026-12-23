@@ -18,7 +18,8 @@ static void run_job(const char *label, int mode)
         _exit(127);                  /* reached only if exec failed */
     }
     int status = 0;
-    if (waitpid(pid, &status, 0) < 0) { perror("waitpid"); return; }   /* TODO 1 */
+    /* TODO 1 */
+    if (waitpid(pid, &status, 0) < 0) { perror("waitpid"); return; }
     if (WIFEXITED(status))
         printf("job %s: exited with status %d\n", label, WEXITSTATUS(status));
     else if (WIFSIGNALED(status))
