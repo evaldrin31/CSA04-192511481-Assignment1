@@ -15,7 +15,9 @@ static unsigned long frame(void *a){      /* physical page, only root can see it
 }
 static void program(const char *name,const char *data){
     char *m=mmap(ADDR,4096,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED,-1,0); strcpy(m,data); usleep(100000);
-    printf("%-22s address %p holds \"%s\", physical page %#lx\n",name,(void*)m,m,frame(m)); fflush(stdout);
+    unsigned long f=frame(m); printf("%-22s address %p holds \"%s\", ",name,(void*)m,m);
+    if(f) printf("physical page %#lx\n",f); else printf("physical page: only root may see it\n");
+    fflush(stdout);
 }
 int main(void){
     pid_t card=fork(); if(card==0){ prctl(PR_SET_DUMPABLE,0); program("card-payment program","card 4111 1111 1111 1111"); sleep(1); _exit(0); }
