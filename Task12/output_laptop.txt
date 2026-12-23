@@ -1,0 +1,44 @@
+Ubuntu 22.04.5 LTS, Linux 6.8.0-149-generic, gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, 23-12-2026 22:40
+
+== 1. one computer for train control and passenger information
+control and passenger information on one computer                         missed        median         worst
+1. one normal scheduler for everything                                26 of 1000       0.53 ms       6.56 ms
+2. control with real-time priority                                     not possible on this machine
+3. as 2, but passenger information got a higher priority by mistake     not possible on this machine
+4. time partition: 1.5 ms of every 5 ms reserved, same mistake as 3     not possible on this machine
+
+== 2. radio link of the driverless train
+200 days of one train, 64,800,000 messages, speed 80 km/h = 22.2 m/s
+  train stops itself after    needless stops per day   stops per day, 130 trains   way without radio
+                   0.5 s                     65.11                        8464                11 m
+                   1.0 s                     12.59                        1637                22 m
+                   2.0 s                      2.56                         333                44 m
+                   3.0 s                      0.51                          66                67 m
+                   5.0 s                      0.01                           1               111 m
+longest silence in the simulation: 5.6 s. a brake command must arrive within 0.005 s, so the brake decision has to stay on the train
+
+== 3. passenger numbers in the cloud
+sent to the cloud, simple hash: 4e95b7aa575b80c2a18afea5a8d18e3d ...
+sent to the cloud, keyed hash:  7923a09ee9ba69c880eb6b51d9a19d5c ...
+simple hash: card number 20481733 found after 21 million tries in 3 s
+keyed hash: no card number found after 100 million tries in 12 s
+the same card gives the same keyed hash again: True - trips can still be counted, but only the metro has the key
+
+== 4. one, two or three computers on the train
+100 million cycles, each computer is wrong in 1 of 1,000 cycles
+design                             wrong decisions    safety stops        calculated wrong
+1 computer                                   99296               0                  100000
+2 computers, must be equal                      99          198991                     100
+3 computers, 2 out of 3                        307               0                     300
+each computer works 99.9 % of the time
+1 computer                      works 99.9000 % of the time,   525.6 minutes per train and year without service
+2 computers, both needed        works 99.8001 % of the time,  1050.7 minutes per train and year without service
+3 computers, 2 needed           works 99.9997 % of the time,     1.6 minutes per train and year without service
+
+== 5. radio messages with a counter and a signature
+message from the control room       accepted: drive to signal 14
+the same message sent again         refused, old message
+text changed on the way             refused, wrong signature
+message of an attacker without key  refused, wrong signature
+next message from the control room  accepted: stop at signal 14
+signing and checking takes 3.4 us per message, a message is sent every 200,000 us
