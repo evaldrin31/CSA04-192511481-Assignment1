@@ -1,0 +1,39 @@
+Ubuntu 24.04.5 LTS, Linux 6.18.44-fc-v5705, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 23-12-2026 22:10
+Intel(R) Xeon(R) Processor @ 2.30GHz, 2 processors
+
+== 1. read() system calls counted by strace -c (one of them belongs to the program loader)
+file size         64 bytes   512 bytes        4 KB       64 KB       fgets()
+64 KB                 1026         130          18           3            18
+1024 KB              16386        2050         258          18           258
+8192 KB             131074       16386        2050         130          2050
+
+== 2. time of the largest file
+read()  buffer     64  lines  121574  bytes  8388608  calls   131073     23.075 ms
+read()  buffer    512  lines  121574  bytes  8388608  calls    16385      5.812 ms
+read()  buffer   4096  lines  121574  bytes  8388608  calls     2049      3.393 ms
+read()  buffer  65536  lines  121574  bytes  8388608  calls      129      3.005 ms
+fgets() library buffer  lines  121574  bytes  8388608                      2.604 ms
+
+== 3. one million calls, measured with time (median of 5 runs)
+                                                       real s   user s    sys s     ns per call
+program without calls                                   0.001    0.001    0.000             1.0
+ordinary function                                       0.001    0.001    0.000             1.0
+getpid(), system call                                   0.067    0.025    0.042            67.0
+clock_gettime() through the vDSO                        0.022    0.022    0.000            22.0
+clock_gettime() as a system call                        0.108    0.016    0.092           108.0
+the ordinary function called 1,000 million times: 0.39 s, so one call takes 0.39 ns
+
+== 4. switches into the kernel for these calls (strace -c)
+function                30 system calls in all
+getpid             1000030 system calls in all
+clock                   30 system calls in all
+clock_syscall      1000030 system calls in all
+
+== 5. 1,000 processes
+1000 processes created and collected in 81.5 ms, 81.5 us each
+1000 processes created and collected in 85.0 ms, 85.0 us each
+1000 processes created and collected in 80.2 ms, 80.2 us each
+time: real 0.084 s, user 0.048 s, sys 0.040 s
+
+== 6. functions that the kernel offers in the vDSO
+__vdso_gettimeofday __vdso_clock_getres __vdso_time __vdso_getrandom __vdso_clock_gettime __vdso_getcpu 
