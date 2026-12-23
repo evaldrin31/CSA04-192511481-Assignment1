@@ -1,0 +1,46 @@
+Ubuntu 24.04.5 LTS, Linux 6.18.44-fc-v5705, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 23-12-2026 22:09
+
+== 1. policy and mechanism
+1. mechanism: timer interrupt and context switch, policy: who runs how long
+  equal priority                               A  49.9 %   B  50.1 %
+  A normal, B lower priority (nice 10)         A  90.0 %   B  10.0 %
+  A real-time priority (SCHED_FIFO)            A  94.7 %   B   5.3 %
+2. mechanism: rights in the page table, policy: who may read and write
+  own data of the brake program                page rights rw-p   read allowed   write allowed
+  speed limits, read only                      page rights r--p   read allowed   write stopped
+  card data of another program                 page rights ---p   read stopped   write stopped
+
+== 2. system programs are ordinary programs that use system calls
+  ls /                           145 system calls
+  ps                            1480 system calls
+  sed s/a/b/ /etc/hostname       151 system calls
+  ld.so --version                  3 system calls
+  programs in /usr/bin: 1655
+
+== 3. alternative concept: assembly language or C
+C compiled with -O0: 122 bytes, assembly: 63 bytes
+check value for "123456789": C 29B1, assembly 29B1 (CRC-16/CCITT-FALSE: 29B1), same result for 100000 of 100000 random telegrams
+time for one 16-byte telegram: C 782.0 ns, assembly 122.2 ns
+C compiled with -O2: 83 bytes, assembly: 63 bytes
+time for one 16-byte telegram: C 117.2 ns, assembly 123.3 ns
+C compiled with -Os: 53 bytes, assembly: 63 bytes
+time for one 16-byte telegram: C 496.5 ns, assembly 124.6 ns
+lines of source without comments and empty lines: C 10, assembly 25
+
+portability: the same two files for four processors
+  x86-64 (kiosk, server)       C: works, 53 bytes       assembly: works
+  ARM Cortex-M4 (train unit)   C: works, 50 bytes       assembly: 22 errors
+  ARM 64-bit (handheld)        C: works, 80 bytes       assembly: 19 errors
+  RISC-V 64-bit                C: works, 78 bytes       assembly: 19 errors
+
+how much of a real kernel is assembly language? FreeRTOS kernel, lines without comments
+  ARM_CM4F   common C code 10320 lines, code for this processor  573 lines, of these about  82 lines of assembly = 0.8 %
+  RISC-V     common C code 10320 lines, code for this processor  756 lines, of these about 214 lines of assembly = 1.9 %
+
+== 4. choice of language: the same mistake in C, C++ and Rust
+C:    door 4 opened, speed limit is now 1 km/h   (gcc -O0)
+C:    door 4 opened, speed limit is now 80 km/h   (gcc -O2)
+C++:  door 4 refused by .at(), speed limit is still 80 km/h (door[4] without .at() is not checked)
+Rust: door 4 refused, speed limit is still 80 km/h
+thread 'main' (24615) panicked at doors.rs:9:5:
+index out of bounds: the len is 4 but the index is 4

@@ -23,4 +23,5 @@ make -s -C "$HERE" KDIR="$KDIR" clean > /dev/null 2>&1
 qemu-system-x86_64 -machine q35 -cpu max,-hypervisor -smp 2 -m 4096 -accel tcg,thread=multi \
  -drive if=pflash,format=raw,unit=0,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,unit=1,file=$W/vars.fd \
  -drive file=$W/esp.img,if=virtio,format=raw -drive file="$IMG",if=virtio,format=raw,cache=unsafe,snapshot=on \
- -nic none -vga std -display $([ -n "$SHOW" ] && echo gtk,show-menubar=off || echo none) -serial stdio -monitor unix:$W/mon,server,nowait -no-reboot
+ -nic none -vga std -display $([ -n "$SHOW" ] && echo gtk,show-menubar=off || echo none) -serial stdio -monitor unix:$W/mon,server,nowait -no-reboot < /dev/null 2>/dev/null \
+ | tr -d '\r' | sed -u -n '/== 1\./,/== END/p' | tee "$HERE/boot_output.txt"

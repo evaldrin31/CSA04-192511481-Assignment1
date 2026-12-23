@@ -1,0 +1,51 @@
+== 1. Ubuntu 24.04.5 LTS, kernel 6.8.0-163-generic, system state: running
+== 2. systemd-analyze
+Startup finished in 1.580s (firmware) + 2.111s (loader) + 8.078s (kernel) + 51.951s (userspace) = 1min 3.721s 
+== 3. systemd-analyze critical-chain
+└─multi-user.target @51.647s
+  └─kerneloops.service @50.151s +1.451s
+    └─network-online.target @49.640s
+      └─NetworkManager-wait-online.service @47.937s +1.442s
+        └─NetworkManager.service @33.078s +14.756s
+          └─dbus.service @23.441s +4.645s
+            └─basic.target @23.192s
+              └─sockets.target @23.182s
+                └─snapd.socket @23.115s +35ms
+                  └─sysinit.target @22.859s
+                    └─snapd.apparmor.service @21.178s +1.632s
+== 4. systemd-analyze blame (slowest services)
+17.575s snapd.seeded.service
+15.304s snapd.service
+14.756s NetworkManager.service
+14.314s dev-vdb.device
+12.263s apport.service
+== 5. dmesg
+[    0.000000] Linux version 6.8.0-163-generic (buildd@lcy02-amd64-014) (x86_64-linux-gnu-gcc-13 (Ubuntu
+[    0.000000] Command line: initrd=\initrd.img root=/dev/vdb rw console=tty0 systemd.unit=multi-user.ta
+[    0.000000] efi: EFI v2.7 by Ubuntu distribution of EDK II
+[    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 2024.02-2ubuntu0.10 09/23/2026
+[    0.655317] smp: Brought up 1 node, 2 CPUs
+[    3.082409] Freeing unused kernel image (initmem) memory: 4952K
+[    3.230525] Run /init as init process
+[    7.251853] EXT4-fs (vdb): mounted filesystem 59947b3a-59f1-441a-a6d4-686712c8d2dc r/w with ordered d
+[    8.542014] systemd[1]: systemd 255.4-1ubuntu8.19 running in system mode (+PAM +AUDIT +SELINUX +APPAR
+== 6. first process
+    PID    PPID CMD
+      1       0 /sbin/init
+      2       0 [kthreadd]
+== 7. a loadable kernel module changes the running kernel
+$ cat /proc/brake_sensor
+cat: /proc/brake_sensor: No such file or directory
+$ insmod brake_sensor.ko limit=70
+Module                  Size  Used by
+brake_sensor           12288  0
+distance 120 m, hazard 0
+distance 100 m, hazard 0
+distance 80 m, hazard 0
+distance 60 m, hazard 1
+$ rmmod brake_sensor
+cat: /proc/brake_sensor: No such file or directory
+[   70.985682] brake_sensor: loaded, hazard below 70 m
+[   71.327928] brake_sensor: removed
+the kernel was not restarted: up for 71 s, 32 modules loaded
+== END
