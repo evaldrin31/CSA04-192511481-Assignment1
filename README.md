@@ -9,6 +9,7 @@
 | Course | CSA0402 – Operating Systems, Slot D, Vasavi J |
 | Compiler | gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 |
 | Linux | Ubuntu 24.04.5 LTS, Linux 6.18.44, virtual machine with 2 CPUs |
+| Tasks 5 to 12, on my laptop | Ubuntu 22.04.5 LTS in a Linux virtual machine (Windows 11, Intel Core 5 210H), Linux 6.8.0-149, gcc 11.4.0 |
 | First version, on my laptop | Ubuntu 26.04 LTS on WSL 2 (Windows 11, Intel Core 5 210H), Linux 6.18.33.2, gcc 15.2.0 |
 | Compile command | `gcc -std=c11 -Wall -Wextra -O2 -o brake_latency brake_latency.c` |
 
@@ -98,3 +99,46 @@ python3 count_updates.py /tmp/full && python3 plot.py
 - **Result:** every environment keeps only the services it needs; the full desktop OS is rejected for the kiosks.
 
 The report for Tasks 2, 3 and 4 is [`Tasks_2_3_4_Report.pdf`](Tasks_2_3_4_Report.pdf).
+
+## Task05 – Examine system calls
+
+```bash
+cd Task05
+gcc -std=c11 -Wall -Wextra -O2 -o event_count event_count.c && ./event_count
+bash run_all.sh                  # strace, other buffer sizes and the alternative, saved to output.txt
+```
+
+- `event_count.c`: the completed program (TODO 1). Output: `lines 5, bytes 69, read() calls 3`, as expected.
+- strace reports 4 read() calls, because the program loader reads the header of the C library. A static program shows 3.
+- Buffers of 8, 64 and 4,096 bytes need 10, 3 and 2 calls.
+- `raw_read.c` makes the system call without the C library. `count_stdio.c` is the alternative with fopen() and fgets().
+- **Result:** a file of 4 MB needs 604 ms with a buffer of 1 byte and 1.6 ms with 4,096 bytes. fgets() is about as fast as the best read() loop.
+
+## Task06 – Evaluate process control system calls
+
+```bash
+cd Task06
+gcc -std=c11 -Wall -Wextra -O2 -o run_jobs run_jobs.c && ./run_jobs
+bash run_all.sh                  # takes about 30 seconds
+```
+
+- `run_jobs.c`: the completed program (TODO 1). Job A exits with 0, job B with 7, job C is killed by signal 9, as expected.
+- `zombies.c`: the program without waitpid() and with sleep(30). `screenshot_zombies.png` shows ps in a second terminal.
+- `start_1000.c`: 1,000 commands from a shell of 512 MB take 6.5 s with fork() + exec() and 0.8 s with posix_spawn().
+- `cow.c`: after fork() nothing is copied. Writing to 10 % of 256 MB copies 25.6 MB.
+- `isolation.c`: a faulty command stops only itself as a process, but the whole shell as a thread.
+
+## Task07 – Evaluate system programs, system design and implementation
+
+```bash
+cd Task07
+bash run_all.sh [FREERTOS_DIR]   # policy and mechanism, C and assembly, three languages (needs the cross compilers and rustc)
+sudo bash boot/boot_test.sh full.img KERNEL_HEADERS_DIR   # boots the Ubuntu image of Task04 with UEFI firmware in QEMU
+```
+
+- `boot/boot_output.txt`: firmware 1.6 s, boot loader 2.1 s, kernel 8.1 s, user space 52.0 s on an emulated PC, with the dmesg lines of each stage.
+- `boot/brake_sensor.c`: a kernel module that adds `/proc/brake_sensor` to the running kernel.
+- `asm_vs_c/`: the same routine takes 117.2 ns in C and 123.3 ns in assembly, but the assembly source works on only 1 of 4 processors.
+- `languages/`: the same index mistake in C, C++ and Rust.
+
+The report for Tasks 5, 6 and 7 is [`Tasks_5_6_7_Report.pdf`](Tasks_5_6_7_Report.pdf).
