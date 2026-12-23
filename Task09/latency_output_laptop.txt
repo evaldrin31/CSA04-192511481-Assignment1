@@ -1,0 +1,13 @@
+Ubuntu 22.04.5 LTS, Intel(R) Core(TM) 5 210H
+L1d cache: 96 KiB (2 instances)
+L2 cache: 2.5 MiB (2 instances)
+L3 cache: 12 MiB (1 instance)
+    data set ns per access
+       16 KB           1.1
+       64 KB           3.3
+      256 KB           3.4
+        1 MB           7.0
+        4 MB         110.6
+       16 MB         141.0
+       64 MB         147.5
+      256 MB         162.8

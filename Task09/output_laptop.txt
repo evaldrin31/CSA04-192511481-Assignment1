@@ -1,0 +1,40 @@
+Ubuntu 22.04.5 LTS, Linux 6.8.0-149-generic, gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, 23-12-2026 22:10
+
+== 1. completed program: gcc -std=c11 -Wall -Wextra -O2 -o avg_access avg_access.c
+case A: cache 90.0%, memory 99.00% -> 110.800 ns
+case B: cache 98.0%, memory 99.90% -> 4.978 ns
+case C: cache 99.0%, memory 99.99% -> 2.090 ns
+
+== 2. share of each level and better hit ratios
+case      cache ns   memory ns      SSD ns    total ns      cache ratio +1 %     memory ratio +0.1 %
+A            0.900       9.900     100.000     110.800      99.820 (-10.980)       100.810 (- 9.990)
+B            0.980       1.998       2.000       4.978       2.989 (- 1.989)         2.980 (- 1.998)
+C            0.990       1.000       0.100       2.090       1.000 (- 1.090)         1.990 (- 0.100)
+case A step by step:  cache 90 %: 110.8 cache 91 %: 99.8 cache 92 %: 88.8 cache 93 %: 77.9 cache 94 %: 66.9 cache 95 %: 55.9
+                      memory 99.0 %: 110.8 memory 99.1 %: 100.8 memory 99.2 %: 90.8 memory 99.3 %: 80.8 memory 99.4 %: 70.8 memory 99.5 %: 60.9
+
+== 3. timetable look-ups
+record read from the SSD every time                     371820.2 ns          2689 look-ups/s           1 x
+file in the page cache of the OS (system call)             967.6 ns       1033466 look-ups/s         384 x
+table in the memory of the program                         271.1 ns       3688924 look-ups/s        1372 x
+the next 256 departures, all in the CPU cache               19.9 ns      50330047 look-ups/s       18714 x
+
+== 4. CCTV recorder
+2 GB = 2,000,000,000 bytes
+  method                                              interrupts        CPU time       buffers
+  interrupt-driven, one interrupt per 4-byte word       500000000        1000.0 s       4 bytes
+  DMA, one interrupt per block of 4 KB                    488282        0.9766 s      2 x 4 KB
+  DMA, one interrupt per block of 64 KB                    30518        0.0610 s     2 x 64 KB
+  DMA, one interrupt per block of 1024 KB                   1908        0.0038 s   2 x 1024 KB
+2 GiB = 2,147,483,648 bytes
+  method                                              interrupts        CPU time       buffers
+  interrupt-driven, one interrupt per 4-byte word       536870912        1073.7 s       4 bytes
+  DMA, one interrupt per block of 4 KB                    524288        1.0486 s      2 x 4 KB
+  DMA, one interrupt per block of 64 KB                    32768        0.0655 s     2 x 64 KB
+  DMA, one interrupt per block of 1024 KB                   2048        0.0041 s   2 x 1024 KB
+
+== 5. interrupts of a real disk transfer (DMA)
+256 MB read in blocks of 4k     65524 disk interrupts, time 5.272 s, CPU 1.012 s
+256 MB read in blocks of 64k     4098 disk interrupts, time 0.360 s, CPU 0.082 s
+256 MB read in blocks of 1M       256 disk interrupts, time 0.096 s, CPU 0.018 s
+one interrupt per 4-byte word would be 67108864 interrupts
