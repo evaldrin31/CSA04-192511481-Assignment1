@@ -142,3 +142,68 @@ sudo bash boot/boot_test.sh full.img KERNEL_HEADERS_DIR   # boots the Ubuntu ima
 - `languages/`: the same index mistake in C, C++ and Rust.
 
 The report for Tasks 5, 6 and 7 is [`Tasks_5_6_7_Report.pdf`](Tasks_5_6_7_Report.pdf).
+
+## Task08 – Evaluate CPU states and protection
+
+```bash
+cd Task08
+sudo bash run_all.sh             # root is needed for real-time priority and physical page numbers, takes about 20 seconds
+```
+
+- `privileged.c`: cli, hlt, out, mov %cr3 and two forbidden memory accesses in user mode. All 6 end with a trap (signal 11).
+- `two_programs.c`: two programs use the same address, but different physical pages. Reading the other program is not permitted.
+- `poll_or_interrupt.c`: the alternative. Worst delay for 400 hazard signals: polling every 5 ms 4,977 µs, waiting for the event 182 µs. Polling all the time needs 97 % of a processor.
+
+## Task09 – Evaluate the memory hierarchy and I/O systems
+
+```bash
+cd Task09
+gcc -std=c11 -Wall -Wextra -O2 -o avg_access avg_access.c && ./avg_access
+bash run_all.sh                  # needs about 400 MB of free disk space
+gcc -std=c11 -Wall -Wextra -O2 -o latency latency.c && ./latency
+```
+
+- `avg_access.c`: the completed program (TODO 1). Output: 110.800 ns, 4.978 ns and 2.090 ns, as expected.
+- `hit_ratio.c`: in case A the SSD causes 90 % of the time. +1 % cache hits saves 10.98 ns, +0.1 % memory hits saves 9.99 ns.
+- `timetable.c`: the page cache of the OS makes a look-up 154 times faster (384 times on my laptop).
+- `cctv_copy.c`: 2 GB need 500,000,000 interrupts (1,000 s) with 4-byte words, but only 1,908 (0.004 s) with DMA and blocks of 1 MB.
+- `dma_interrupts.sh`: counts the interrupts of a disk transfer. `latency.c`: measured access times of cache and memory.
+
+## Task10 – Measure and compare
+
+```bash
+cd Task10
+bash run_all.sh                  # needs strace and binutils, takes about 1 minute
+```
+
+- The number of read() calls is always n / b + 2, for 3 file sizes and 5 methods.
+- 1,000,000 calls: getpid() 0.067 s (0.042 s of it in kernel mode), an ordinary function 0.39 ns per call.
+- 1,000 processes with fork() and wait: 82 ms.
+- `clock_gettime()` through the vDSO needs 22 ns, as a system call 108 ns.
+- `output_laptop.txt` comes from two runs, because the first one was stopped by a time limit.
+
+## Task11 – Recommend and defend the operating-system plan
+
+```bash
+cd Task11
+bash run_all.sh                  # needs python3 with matplotlib
+```
+
+- `plan_model.py`: compares the recommended plan with one real-time OS family for all embedded devices.
+- **Result:** 130 against 520 train updates per year, and a faulty update stops 360 against 490 of 637 devices. In the plan no train is affected.
+
+## Task12 – Design challenge: driverless trains and mobile ticketing
+
+```bash
+cd Task12
+sudo bash run_all.sh             # root is needed for the real-time classes, takes about 1 minute
+```
+
+- `partition.c`: with a time partition the control misses 0 of 1,000 deadlines, even when another program gets a wrong priority.
+- `radio_link.py`: a time-out of 5 s causes about 1 needless stop per day for 130 trains, 1 s causes 1,637 (assumed radio values).
+- `voter.c`: 3 computers with a vote of 2 out of 3 make 307 instead of 99,296 wrong decisions in 100 million cycles.
+- `passenger_id.py`: a simple hash of a card number is undone in 4 s, a hash with a secret key is not.
+- `radio_auth.py`: old, changed and foreign radio messages are refused.
+- **Decision:** redesign the train computer and the passenger records, modify kiosks, handhelds and control room, retain displays and CCTV.
+
+The report for Tasks 8 to 12 is [`Tasks_8_to_12_Report.pdf`](Tasks_8_to_12_Report.pdf).
