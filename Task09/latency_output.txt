@@ -1,0 +1,13 @@
+Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz
+L1d cache: 96 KiB (2 instances)
+L2 cache: 4 MiB (2 instances)
+L3 cache: 504 MiB (1 instance)
+    data set ns per access
+       16 KB           1.3
+       64 KB           4.7
+      256 KB           4.7
+        1 MB           5.4
+        4 MB          34.3
+       16 MB          45.7
+       64 MB         130.4
+      256 MB         188.4
