@@ -1,0 +1,28 @@
+Ubuntu 22.04.5 LTS, Linux 6.8.0-149-generic, gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, 23-12-2026 22:16
+
+== 1. privileged instructions and foreign memory
+attempt in user mode                  instruction what the hardware and the OS did
+normal calculation                    add         executed
+disable all interrupts                cli         trap, process ended by signal 11 (Segmentation fault)
+halt the processor                    hlt         trap, process ended by signal 11 (Segmentation fault)
+restart the machine through a port    out         trap, process ended by signal 11 (Segmentation fault)
+read the page table register          mov %cr3    trap, process ended by signal 11 (Segmentation fault)
+read the memory of the kernel         load        trap, process ended by signal 11 (Segmentation fault)
+read an address of no page            load        trap, process ended by signal 11 (Segmentation fault)
+this program and the machine are still running
+
+== 2. paging keeps two programs apart
+advertising program    address 0x500000000000 holds "next train 10:42", physical page: only root may see it
+card-payment program   address 0x500000000000 holds "card 4111 1111 1111 1111", physical page: only root may see it
+advertising program    asks the OS for the memory of the card program: Operation not permitted
+
+== 3. timer interrupts of the processors in one second
+idle machine: 123 timer interrupts
+4 busy processors: 4035 timer interrupts, an endless loop cannot keep a processor for itself
+
+== 4. brake sensor: polling or interrupt-driven
+400 hazard signals at random moments
+method                         average     99 of 100         worst     CPU time used
+polling every 5 ms           2632.3 us     5154.0 us     5352.4 us           1.464 %
+polling all the time            6.5 us      157.2 us      254.9 us         101.267 %
+waiting for the event         210.9 us      521.1 us      705.7 us           0.492 %
