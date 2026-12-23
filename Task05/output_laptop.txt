@@ -1,0 +1,84 @@
+Ubuntu 22.04.5 LTS, Linux 6.8.0-149-generic, gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, 23-12-2026 22:10
+
+== 1. completed program: gcc -std=c11 -Wall -Wextra -O2 -o event_count event_count.c
+lines 5, bytes 69, read() calls 3
+
+== 2. strace -e trace=read,write,openat ./event_count
+openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+openat(AT_FDCWD, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0P\237\2\0\0\0\0\0"..., 832) = 832
+openat(AT_FDCWD, "events.log", O_WRONLY|O_CREAT|O_TRUNC, 0644) = 3
+write(3, "train 12 arrived\nplatform 2 clea"..., 69) = 69
+openat(AT_FDCWD, "events.log", O_RDONLY) = 3
+read(3, "train 12 arrived\nplatform 2 clea"..., 64) = 64
+read(3, "ault\n", 64)                   = 5
+read(3, "", 64)                         = 0
+write(1, "lines 5, bytes 69, read() calls "..., 34) = 34
++++ exited with 0 +++
+
+== 3. strace -c ./event_count
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 18.56    0.000279          34         8           mmap
+ 13.24    0.000199         199         1           execve
+ 12.18    0.000183          45         4           openat
+  9.51    0.000143          35         4           mprotect
+  6.39    0.000096          24         4           pread64
+  6.05    0.000091          22         4           close
+  5.92    0.000089          29         3           newfstatat
+  4.92    0.000074          18         4           read
+  3.53    0.000053          17         3           brk
+  3.53    0.000053          26         2         1 arch_prctl
+  3.39    0.000051          51         1           unlink
+  3.19    0.000048          24         2           write
+  2.00    0.000030          30         1           munmap
+  1.60    0.000024          24         1           set_tid_address
+  1.20    0.000018          18         1         1 ioctl
+  1.06    0.000016          16         1           getrandom
+  1.00    0.000015          15         1         1 access
+  1.00    0.000015          15         1           set_robust_list
+  0.86    0.000013          13         1           prlimit64
+  0.86    0.000013          13         1           rseq
+------ ----------- ----------- --------- --------- ----------------
+100.00    0.001503          31        48         3 total
+
+== 4. the same program linked statically (no shared library to load)
+lines 5, bytes 69, read() calls 3
+100.00    0.000086          28         3           read
+
+== 5. other buffer sizes, only the line char buf[64] is changed
+buffer     8: lines 5, bytes 69, read() calls 10
+buffer    64: lines 5, bytes 69, read() calls 3
+buffer  4096: lines 5, bytes 69, read() calls 2
+
+== 6. registers and trap without the C library
+train 12 arrived
+platform 2 clear
+read returned 34, write returned 34, read on a closed descriptor returned -9 (-EBADF)
+write(1, "train 12 arrived\nplatform 2 clea"..., 34) = 34
+read(99, 0x7ffd93570b20, 64)            = -1 EBADF (Bad file descriptor)
+write(1, "read returned 34, write returned"..., 86) = 86
++++ exited with 0 +++
+
+== 7. the wrapper read() inside the C library
+endbr64 
+mov    %fs:0x18,%eax
+test   %eax,%eax
+jne    114780 <__read@@GLIBC_2.2.5+0x20>
+syscall 
+cmp    $0xfffffffffffff000,%rax
+ja     1147d0 <__read@@GLIBC_2.2.5+0x70>
+ret    
+nopl   0x0(%rax,%rax,1)
+
+== 8. large file: read() with different buffers and fgets()
+read()  buffer      1  lines   60787  bytes  4194304  calls  4194305   1668.845 ms
+read()  buffer      8  lines   60787  bytes  4194304  calls   524289    213.175 ms
+read()  buffer     64  lines   60787  bytes  4194304  calls    65537     34.762 ms
+read()  buffer    512  lines   60787  bytes  4194304  calls     8193      5.628 ms
+read()  buffer   4096  lines   60787  bytes  4194304  calls     1025      2.900 ms
+read()  buffer  65536  lines   60787  bytes  4194304  calls       65      2.531 ms
+fgets() library buffer  lines   60787  bytes  4194304                      2.990 ms
+fgets(), file of 65536 bytes: 18 read() calls in strace, n / 4096 = 16
+fgets(), file of 1048576 bytes: 258 read() calls in strace, n / 4096 = 256
+fgets(), file of 4194304 bytes: 1026 read() calls in strace, n / 4096 = 1024
