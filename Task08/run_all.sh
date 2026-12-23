@@ -7,7 +7,7 @@ for p in privileged two_programs poll_or_interrupt; do gcc $F -pthread -o $p $p.
 echo; echo "== 1. privileged instructions and foreign memory"; ./privileged
 echo; echo "== 2. paging keeps two programs apart"; ./two_programs
 echo; echo "== 3. timer interrupts of the processors in one second"
-t(){ awk '/LOC:/{s=0; for(i=2;i<=NF;i++) if($i ~ /^[0-9]+$/) s+=$i; print s}' /proc/interrupts; }
+t(){ awk '/LOC:|HVS:/{for(i=2;i<=NF;i++) if($i ~ /^[0-9]+$/) s+=$i} END{print s+0}' /proc/interrupts; }
 a=$(t); sleep 1; b=$(t); echo "idle machine: $((b-a)) timer interrupts"
 P=; for c in $(seq $(nproc)); do timeout 1.5 sh -c 'while :; do :; done' & P="$P $!"; done; sleep .2; a=$(t); sleep 1; b=$(t); wait $P; echo "$(nproc) busy processors: $((b-a)) timer interrupts, an endless loop cannot keep a processor for itself"
 echo; echo "== 4. brake sensor: polling or interrupt-driven"; ./poll_or_interrupt 400
