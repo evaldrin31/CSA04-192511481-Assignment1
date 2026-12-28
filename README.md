@@ -13,6 +13,8 @@
 | First version, on my laptop | Ubuntu 26.04 LTS on WSL 2 (Windows 11, Intel Core 5 210H), Linux 6.18.33.2, gcc 15.2.0 |
 | Compile command | `gcc -std=c11 -Wall -Wextra -O2 -o brake_latency brake_latency.c` |
 
+**Complete report, Tasks 1 to 12 in one document:** [`Assignment1_Report.pdf`](Assignment1_Report.pdf)
+
 ## Task01 – Evaluate the requirements of each computing environment
 
 The full answer is in [`Task01/Task01_Report.pdf`](Task01/Task01_Report.pdf).
@@ -80,6 +82,7 @@ python3 plot.py                  # structure_plot.png
 
 - `service_cost.c`: one driver request takes 142 ns as a system call (monolithic) and 2,098 ns as messages to one driver process (microkernel), 0.04 % of the 5 ms brake deadline.
 - `driver_fault.c`: a driver fault stops the monolithic version after 999 of 2,000 brake checks. The microkernel version makes all 2,000 despite 10 faults and restarts the driver in 0.70 ms on average.
+- `decision_check.py`: 20,000 trials with other weights and scores. The microkernel wins at least 98.5 % for the train, the modular kernel 62 to 81 % for the control room (`output_decision.txt`).
 - `kernel_size.sh`: a brake-only FreeRTOS kernel has 5,063 bytes of code, the Linux kernel of the test machine 19,707 KB.
 - **Result:** microkernel for the train-control unit, modular Linux kernel for the control-room server.
 
@@ -165,6 +168,7 @@ gcc -std=c11 -Wall -Wextra -O2 -o latency latency.c && ./latency
 
 - `avg_access.c`: the completed program (TODO 1). Output: 110.800 ns, 4.978 ns and 2.090 ns, as expected.
 - `hit_ratio.c`: in case A the SSD causes 90 % of the time. +1 % cache hits saves 10.98 ns, +0.1 % memory hits saves 9.99 ns.
+- `hit_curve.c`: the same function for other hit ratios. With 90 % cache hits both improvements are equal at a memory hit ratio of 99.1 % (`output_hit_curve.txt`).
 - `timetable.c`: the page cache of the OS makes a look-up 154 times faster (384 times on my laptop).
 - `cctv_copy.c`: 2 GB need 500,000,000 interrupts (1,000 s) with 4-byte words, but only 1,908 (0.004 s) with DMA and blocks of 1 MB.
 - `dma_interrupts.sh`: counts the interrupts of a disk transfer. `latency.c`: measured access times of cache and memory.
@@ -203,6 +207,7 @@ sudo bash run_all.sh             # root is needed for the real-time classes, tak
 - `radio_link.py`: a time-out of 5 s causes about 1 needless stop per day for 130 trains, 1 s causes 1,637 (assumed radio values).
 - `voter.c`: 3 computers with a vote of 2 out of 3 make 307 instead of 99,296 wrong decisions in 100 million cycles.
 - `passenger_id.py`: a simple hash of a card number is undone in 4 s, a hash with a secret key is not.
+- `decision_check.py`: the chosen redesign wins 77 to 100 % of 20,000 trials with other weights and scores (`output_decision.txt`).
 - `radio_auth.py`: old, changed and foreign radio messages are refused.
 - **Decision:** redesign the train computer and the passenger records, modify kiosks, handhelds and control room, retain displays and CCTV.
 
