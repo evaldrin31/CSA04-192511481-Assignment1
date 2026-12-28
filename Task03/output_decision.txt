@@ -1,0 +1,11 @@
+share of 20000 trials in which a structure has the highest total
+
+E1 train-control unit {'monolithic': 36, 'layered': 45, 'microkernel': 85, 'modular': 42, 'hybrid': 39}
+  random weights 1 to 5              microkernel 100.0%
+  every score moved by -1, 0 or +1   microkernel 100.0%
+  both together                      monolithic 0.1%  microkernel 98.5%  modular 1.1%  hybrid 0.2%
+
+E5 control-room server {'monolithic': 57, 'layered': 46, 'microkernel': 80, 'modular': 89, 'hybrid': 75}
+  random weights 1 to 5              microkernel 19.1%  modular 80.9%
+  every score moved by -1, 0 or +1   microkernel 18.5%  modular 73.3%  hybrid 8.2%
+  both together                      monolithic 0.2%  microkernel 25.6%  modular 62.2%  hybrid 12.0%
