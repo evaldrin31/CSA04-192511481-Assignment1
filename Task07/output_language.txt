@@ -1,0 +1,14 @@
+
+train-control OS, weights (4, 4, 5, 2, 4)
+  totals: {'assembly': 43, 'C': 85, 'C++': 59, 'Rust': 66}
+  weights +-1  assembly 0.0%  C 100.0%  C++ 0.0%  Rust 0.0%
+  scores +-1   assembly 0.0%  C 98.1%  C++ 0.6%  Rust 1.3%
+  both         assembly 0.0%  C 96.8%  C++ 0.7%  Rust 2.5%
+
+new service in the control room, weights (5, 1, 1, 3, 1)
+  totals: {'assembly': 17, 'C': 42, 'C++': 36, 'Rust': 46}
+  weights +-1  assembly 0.0%  C 26.0%  C++ 0.0%  Rust 74.0%
+  scores +-1   assembly 0.0%  C 29.8%  C++ 6.3%  Rust 63.9%
+  both         assembly 0.0%  C 42.7%  C++ 6.1%  Rust 51.2%
+
+nice 0 against nice 10: 1024/(1024+110) = 90.3 % for program A, measured 90.0 %
