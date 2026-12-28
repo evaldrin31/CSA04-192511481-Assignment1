@@ -1,0 +1,4 @@
+2,000 values                  least     25 %   median     95 %     mean   largest
+getpid(), system call          73.5     81.3     82.2     95.5     83.4     149.8  ns
+clock_gettime(), vDSO          23.9     23.9     26.2     29.2     25.7      50.2  ns
+fork() and waitpid()           51.0     90.7     93.8    124.3    100.7    1450.6  us
