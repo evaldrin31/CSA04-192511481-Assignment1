@@ -1,0 +1,11 @@
+descriptor 99, never opened                      -1   EBADF: Bad file descriptor
+buffer at a forbidden address                    -1   EFAULT: Bad address
+a directory instead of a file                    -1   EISDIR: Is a directory
+descriptor opened only for writing               -1   EBADF: Bad file descriptor
+sensor pipe empty, non-blocking                  -1   EAGAIN: Resource temporarily unavailable
+signal arrives while read() waits                -1   EINTR: Interrupted system call
+64 bytes asked, only 5 are there                  5
+the writer has closed the pipe                    0
+
+69 bytes in pieces of 3: 23 read() calls with data, 5 lines
+adding n: 69 bytes (right)   adding sizeof buf: 1472 bytes (wrong)
