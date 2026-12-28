@@ -1,0 +1,4 @@
+share of 20000 trials in which an option has the highest total
+  random weights 1 to 5              retain everything: 0.0%  redesign E1 and E7, modify the rest: 100.0%  redesign all seven: 0.0%
+  every score moved by -1, 0 or +1   retain everything: 0.0%  redesign E1 and E7, modify the rest: 76.8%  redesign all seven: 23.2%
+  both together                      retain everything: 0.0%  redesign E1 and E7, modify the rest: 80.0%  redesign all seven: 20.0%
