@@ -1,0 +1,12 @@
+safety approvals of trains per year (130 trains, train software changed once a year)
+kernel updates of the kiosks per year         plan   one family   extra
+1                                              130          130       0
+2                                              130          260     130
+4                                              130          520     390
+12                                             130         1560    1430
+
+one family saves the care of a second OS. it is cheaper only if one approval takes less than
+work saved per year (assumed)         2 updates    4 updates   12 updates
+  1800 hours (1 full-time engineer)       13.8 h        4.6 h        1.3 h
+  3600 hours (2 full-time engineers)       27.7 h        9.2 h        2.5 h
+  7200 hours (4 full-time engineers)       55.4 h       18.5 h        5.0 h
