@@ -1,0 +1,32 @@
+Ubuntu 24.04.5 LTS, Linux 6.18.44-fc-v5796, 28-12-2026 20:13
+
+== 1. 100,000 records of 16 bytes (median of 21 runs, user and sys: mean)
+method                                     real   user ms    sys ms   write calls
+write(), no buffer                     27.18 ms      4.48     24.49        100000
+fwrite(), buffer switched off          28.43 ms      6.29     22.44        100000
+fwrite(), 4 KB buffer                   2.48 ms      2.54      0.58           391
+fwrite(), 64 KB buffer                  2.38 ms      2.18      0.70            25
+
+== 2. strace -c for write() and for fwrite()
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 99.98    1.046138          10    100000           write
+100.00    1.046383          10    100032         1 total
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 89.63    0.002032           5       391           write
+100.00    0.002267           5       427         1 total
+both files are equal: 1600000 bytes
+
+== 3. other record sizes, 100,000 calls each
+    record         write()        fwrite()   calls write  calls fwrite
+       1 B        26.76 ms         1.38 ms        100000            25
+      16 B        26.52 ms         2.55 ms        100000           391
+     128 B        42.92 ms        17.32 ms        100000          3125
+    1024 B       158.95 ms       122.10 ms        100000         25000
+    4096 B       456.15 ms       469.99 ms        100000        100000
+
+== 4. the program stops suddenly after 100 records (1,600 bytes)
+write()                            1600 bytes in the file
+fwrite()                              0 bytes in the file
+fwrite() and fflush()              1600 bytes in the file

@@ -1,0 +1,5 @@
+three times open():           3 4 5
+close(4), then open():        4   (the smallest free number)
+limit 64, without close():    58 more files, last number 63, then EMFILE: Too many open files
+limit 64, with close():       100000 of 100000 files opened, every one with the number 3
+read() after close():         -1, EBADF: Bad file descriptor

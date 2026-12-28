@@ -1,0 +1,9 @@
+CPU(s):                                  2
+Model name:                              Intel(R) Xeon(R) Processor @ 2.10GHz
+Virtualization type:                     full
+
+in one second                              timer  all interrupts    context switches
+machine is idle                               65              88                 129
+one endless loop on every CPU                523             541                 113
+disk read in blocks of 4 KB                  199           36257               54003
+disk read in blocks of 1 MB                  182            4210                4938

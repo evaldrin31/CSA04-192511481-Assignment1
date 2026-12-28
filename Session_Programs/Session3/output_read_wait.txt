@@ -1,0 +1,2 @@
+from the buffer cache      0.96 us per read   process had to wait 0 times in 2000 reads
+from the disk             34.26 us per read   process had to wait 1986 times in 2000 reads

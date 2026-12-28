@@ -1,0 +1,4 @@
+sum of a 4096 x 4096 matrix (64 MB)
+order               time   per element      cache hits         sum
+by rows          10.5 ms       0.63 ns         93.75 %    50331645
+by columns      121.7 ms       7.25 ns          0.00 %    50331645

@@ -1,0 +1,26 @@
+Ubuntu 24.04.5 LTS, Linux 6.18.44-fc-v5796, 28-12-2026 20:13
+$ gcc -Wall -O2 -o buggy buggy.c
+buggy.c:9:9: warning: ignoring return value of ‘read’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+$ gcc -Wall -O2 -o fixed fixed.c
+
+$ ./buggy a.txt missing.txt b.txt empty.txt .
+a.txt: platform 3, train 12
+missing.txt: platform 3, train 12
+b.txt: platform 1, train 40
+empty.txt: platform 1, train 40
+.: platform 1, train 40
+exit status 0
+
+$ ./fixed a.txt missing.txt b.txt empty.txt .
+a.txt: platform 3, train 12
+missing.txt: No such file or directory
+b.txt: platform 1, train 40
+empty.txt: .: Is a directory
+
+exit status 1
+
+2,000 files, limit 1024 open files for each process
+buggy   980 of 2001 lines show wrong data, the first one is file 1022
+buggy  openat() 2002 times, 979 of them failed, close() 2 times
+fixed     0 of 2000 lines show wrong data
+fixed  openat() 2002 times, 0 of them failed, close() 2002 times
