@@ -116,6 +116,7 @@ bash run_all.sh                  # strace, other buffer sizes and the alternativ
 - Buffers of 8, 64 and 4,096 bytes need 10, 3 and 2 calls.
 - `raw_read.c` makes the system call without the C library. `count_stdio.c` is the alternative with fopen() and fgets().
 - **Result:** a file of 4 MB needs 604 ms with a buffer of 1 byte and 1.6 ms with 4,096 bytes. fgets() is about as fast as the best read() loop.
+- `read_errors.c`: every result that read() can give (EBADF, EFAULT, EISDIR, EAGAIN, EINTR, short read, end of data), output in `output_errors.txt`.
 
 ## Task06 – Evaluate process control system calls
 
@@ -130,6 +131,7 @@ bash run_all.sh                  # takes about 30 seconds
 - `start_1000.c`: 1,000 commands from a shell of 512 MB take 6.5 s with fork() + exec() and 0.8 s with posix_spawn().
 - `cow.c`: after fork() nothing is copied. Writing to 10 % of 256 MB copies 25.6 MB.
 - `isolation.c`: a faulty command stops only itself as a process, but the whole shell as a thread.
+- `reap.c`: five ways to collect 1,000 jobs. One waitpid() for each SIGCHLD signal left 153 zombies, a loop with WNOHANG none.
 
 ## Task07 – Evaluate system programs, system design and implementation
 
@@ -143,6 +145,7 @@ sudo bash boot/boot_test.sh full.img KERNEL_HEADERS_DIR   # boots the Ubuntu ima
 - `boot/brake_sensor.c`: a kernel module that adds `/proc/brake_sensor` to the running kernel.
 - `asm_vs_c/`: the same routine takes 117.2 ns in C and 123.3 ns in assembly, but the assembly source works on only 1 of 4 processors.
 - `languages/`: the same index mistake in C, C++ and Rust.
+- `language_check.py`: C wins 96.8 to 100 % of 20,000 trials for the train-control OS, Rust 51 to 74 % for new services.
 
 The report for Tasks 5, 6 and 7 is [`Tasks_5_6_7_Report.pdf`](Tasks_5_6_7_Report.pdf).
 
@@ -156,6 +159,7 @@ sudo bash run_all.sh             # root is needed for real-time priority and phy
 - `privileged.c`: cli, hlt, out, mov %cr3 and two forbidden memory accesses in user mode. All 6 end with a trap (signal 11).
 - `two_programs.c`: two programs use the same address, but different physical pages. Reading the other program is not permitted.
 - `poll_or_interrupt.c`: the alternative. Worst delay for 400 hazard signals: polling every 5 ms 4,977 µs, waiting for the event 182 µs. Polling all the time needs 97 % of a processor.
+- `response_time.py`: worst response time of the brake task 1.02 ms, calculated and simulated. With one wrong priority it is more than 21 ms.
 
 ## Task09 – Evaluate the memory hierarchy and I/O systems
 
@@ -185,6 +189,7 @@ bash run_all.sh                  # needs strace and binutils, takes about 1 minu
 - 1,000 processes with fork() and wait: 82 ms.
 - `clock_gettime()` through the vDSO needs 22 ns, as a system call 108 ns.
 - `output_laptop.txt` comes from two runs, because the first one was stopped by a time limit.
+- `spread.c`: 2,000 values for each kind of call, with median and 95 % value.
 
 ## Task11 – Recommend and defend the operating-system plan
 
@@ -195,6 +200,7 @@ bash run_all.sh                  # needs python3 with matplotlib
 
 - `plan_model.py`: compares the recommended plan with one real-time OS family for all embedded devices.
 - **Result:** 130 against 520 train updates per year, and a faulty update stops 360 against 490 of 637 devices. In the plan no train is affected.
+- `break_even.py`: when one real-time OS family would be the cheaper plan.
 
 ## Task12 – Design challenge: driverless trains and mobile ticketing
 
@@ -212,3 +218,14 @@ sudo bash run_all.sh             # root is needed for the real-time classes, tak
 - **Decision:** redesign the train computer and the passenger records, modify kiosks, handhelds and control room, retain displays and CCTV.
 
 The report for Tasks 8 to 12 is [`Tasks_8_to_12_Report.pdf`](Tasks_8_to_12_Report.pdf).
+
+## Session_Programs
+
+Small programs and measurements for Sessions 3 to 6, each with its output and a screenshot. The notes are in `Session_Reports`.
+
+| Folder | Programs |
+|---|---|
+| Session3 | `interrupts.sh` (interrupts in one second), `latency.c` (memory hierarchy), `read_wait.c` (does the process wait?) |
+| Session4 | `process.c`, `copy.c` (lab programs), `copy_sizes.c` (buffer sizes), `call_mix.sh` (the five categories in real commands), `printf_cases.c` |
+| Session5 | `microcode.c` (small CPU with a control store), `locality.c` |
+| Session6 | `fd_limit.c` (missing close()), `buggy.c`, `fixed.c`, `calls.c`, `lost.c` (library calls and system calls) |
