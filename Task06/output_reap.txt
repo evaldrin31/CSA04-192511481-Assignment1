@@ -1,0 +1,6 @@
+1,000 jobs                                     signals  status taken   zombies
+no wait at all                                       0             0      1000
+waitpid() after every job (run_jobs.c)               0          1000         0
+SIGCHLD handler, one waitpid()                     847           847       153
+SIGCHLD handler, waitpid() in a loop               812          1000         0
+SIGCHLD ignored                                      0             0         0
