@@ -1,0 +1,20 @@
+processor load: 54.4 %
+
+right order: the shorter the deadline, the higher the priority
+task                       C    T = D   calculated R   simulated   result
+sensor interrupt          20     5000            220         220   in time
+brake task               800     5000           1020        1020   in time
+speed and doors         2000    20000           3020        3020   in time
+event recorder          4000    50000           7840        7840   in time
+display                20000   100000          33940       33940   in time
+
+the display has the highest priority by mistake
+task                       C    T = D   calculated R   simulated   result
+display                20000   100000          20200       20200   in time
+sensor interrupt          20     5000          20220       20300   TOO LATE
+brake task               800     5000          21100       24300   TOO LATE
+speed and doors         2000    20000          27120       29120   TOO LATE
+event recorder          4000    50000          33940       33940   in time
+
+the brake task keeps its 5 ms as long as interrupts are never disabled for more than 4180 us
+polling every 5 ms instead: 5000 + 1020 us = 6020 us at worst, TOO LATE
