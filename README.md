@@ -221,11 +221,15 @@ The report for Tasks 8 to 12 is [`Tasks_8_to_12_Report.pdf`](Tasks_8_to_12_Repor
 
 ## Session_Programs
 
-Small programs and measurements for Sessions 3 to 6, each with its output and a screenshot. The notes are in `Session_Reports`.
+Small programs and measurements for Sessions 3 to 8, each with its output and a screenshot. The notes are in `Session_Reports`.
 
 | Folder | Programs |
 |---|---|
 | Session3 | `interrupts.sh` (interrupts in one second), `latency.c` (memory hierarchy), `read_wait.c` (does the process wait?) |
 | Session4 | `process.c`, `copy.c` (lab programs), `copy_sizes.c` (buffer sizes), `call_mix.sh` (the five categories in real commands), `printf_cases.c` |
-| Session5 | `microcode.c` (small CPU with a control store), `locality.c` |
-| Session6 | `fd_limit.c` (missing close()), `buggy.c`, `fixed.c`, `calls.c`, `lost.c` (library calls and system calls) |
+| Session5 | `microcode.c` (small CPU with a control store), `locality.c`, `access_time.c` (average access time) |
+| Session6 | `fd_limit.c` (missing close()), `buggy.c`, `fixed.c`, `calls.c`, `lost.c` (library calls and system calls), `count.c` (write calls counted by the kernel) |
+| Session7 | Notes: review of Assignment 1, plan for the capstone project |
+| Session8 | `states.c` (process states and PCB), `schedule.c` (FCFS, SJF, SRTF) |
+
+`output_laptop.txt` and `screenshot_laptop_*.png` are from my own laptop (Ubuntu 26.04 on WSL 2).

@@ -1,0 +1,27 @@
+Ubuntu 26.04 LTS, Linux 6.18.33.2-microsoft-standard-WSL2, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 31-12-2026 01:06
+$ gcc -Wall -O2 -o count count.c && ./count
+method       records     write calls      median time
+write()       100000          100000         23.32 ms
+fwrite()      100000             391          2.95 ms
+$ gcc -Wall -O2 -o buggy buggy.c
+buggy.c: In function ‘main’:
+buggy.c:9:9: warning: ignoring return value of ‘read’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+    9 |         read(fd, buf, sizeof buf);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~
+$ ./buggy a.txt missing.txt b.txt; echo
+a.txt: platform 3, train 12
+missing.txt: platform 3, train 12
+b.txt: platform 1, train 40
+
+$ gcc -Wall -O2 -o fixed fixed.c
+$ ./fixed a.txt missing.txt b.txt; echo
+missing.txt: No such file or directory
+a.txt: platform 3, train 12
+b.txt: platform 1, train 40
+
+$ gcc -Wall -O2 -o fd_limit fd_limit.c && ./fd_limit
+three times open():           3 4 5
+close(4), then open():        4   (the smallest free number)
+limit 64, without close():    58 more files, last number 63, then EMFILE: Too many open files
+limit 64, with close():       100000 of 100000 files opened, every one with the number 3
+read() after close():         -1, EBADF: Bad file descriptor

@@ -1,0 +1,44 @@
+Ubuntu 26.04 LTS, Linux 6.18.33.2-microsoft-standard-WSL2, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 31-12-2026 01:06
+$ gcc -Wall -O2 -o access_time access_time.c && ./access_time
+cache 10 ns, main memory 100 ns, cache is checked first
+hit ratio  formula       simulation    faster than memory alone
+80 %        30.0 ns      30.03 ns      3.3 times
+90 %        20.0 ns      19.97 ns      5.0 times
+95 %        15.0 ns      14.99 ns      6.7 times
+98 %        12.0 ns      11.99 ns      8.3 times
+$ gcc -Wall -O2 -o locality locality.c && ./locality
+sum of a 4096 x 4096 matrix (64 MB)
+order               time   per element      cache hits         sum
+by rows           5.0 ms       0.30 ns         93.75 %    50331645
+by columns       66.8 ms       3.98 ns          0.00 %    50331645
+$ gcc -Wall -O2 -o microcode microcode.c && ./microcode
+clock  CAR  control bits  next   micro-operations                PC  MAR    MDR     IR  ACC
+    1    0  100000000     next   MAR<-PC                        100  100      0      0    0
+    2    1  011000000     next   MDR<-M[MAR], PC<-PC+1          101  100   4296      0    0
+    3    2  000100000     next   IR<-MDR                        101  100   4296   4296    0
+    4    3  000000000     map    decode: LOAD starts at 4       101  100   4296   4296    0
+    5    4  000010000     next   MAR<-IR(addr)                  101  200   4296   4296    0
+    6    5  010000000     next   MDR<-M[MAR]                    101  200     25   4296    0
+    7    6  000001000     fetch  ACC<-MDR                       101  200     25   4296   25
+
+    8    0  100000000     next   MAR<-PC                        101  101     25   4296   25
+    9    1  011000000     next   MDR<-M[MAR], PC<-PC+1          102  101   8393   4296   25
+   10    2  000100000     next   IR<-MDR                        102  101   8393   8393   25
+   11    3  000000000     map    decode: ADD starts at 8        102  101   8393   8393   25
+   12    8  000010000     next   MAR<-IR(addr)                  102  201   8393   8393   25
+   13    9  010000000     next   MDR<-M[MAR]                    102  201     17   8393   25
+   14   10  000000100     fetch  ACC<-ACC+MDR                   102  201     17   8393   42
+
+   15    0  100000000     next   MAR<-PC                        102  102     17   8393   42
+   16    1  011000000     next   MDR<-M[MAR], PC<-PC+1          103  102  12490   8393   42
+   17    2  000100000     next   IR<-MDR                        103  102  12490  12490   42
+   18    3  000000000     map    decode: STORE starts at 12     103  102  12490  12490   42
+   19   12  000010010     next   MAR<-IR(addr), MDR<-ACC        103  202     42  12490   42
+   20   13  000000001     fetch  M[MAR]<-MDR                    103  202     42  12490   42
+
+   21    0  100000000     next   MAR<-PC                        103  103     42  12490   42
+   22    1  011000000     next   MDR<-M[MAR], PC<-PC+1          104  103  16384  12490   42
+   23    2  000100000     next   IR<-MDR                        104  103  16384  16384   42
+   24    3  000000000     map    decode: HALT starts at 15      104  103  16384  16384   42
+   25   15  000000000     stop   halt                           104  103  16384  16384   42
+M[202] = 42, expected 25 + 17 = 42, 25 clock cycles
