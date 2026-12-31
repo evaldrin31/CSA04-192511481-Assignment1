@@ -49,3 +49,11 @@ P2               2      4           7           5        1         0
 P3               4      1           5           1        0         0
 P4               5      4          11           6        2         2
 average                                      7.00     3.00      0.50
+
+$ echo 5  0 8  1 4  2 9  3 5  4 2 | ./fcfs_sjf
+FCFS: P1(8) P2(12) P3(21) P4(26) P5(28) 
+  waiting 11.40
+  turnaround 17.00
+SJF : P1(8) P5(10) P2(14) P4(19) P3(28) 
+  waiting 8.20
+  turnaround 13.80
